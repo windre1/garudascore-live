@@ -3,143 +3,80 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>GarudaScore — Jadwal Bola, Live Score & Klasemen</title>
-  <meta name="description" content="GarudaScore: jadwal pertandingan sepak bola, live score, hasil, klasemen, dan info siaran resmi dalam satu halaman cepat berbahasa Indonesia.">
-  <meta name="theme-color" content="#071426">
+  <title>GarudaScore idn: Data Jadwal Live Streaming Sepak Bola</title>
+  <meta name="description" content="Jadwal pertandingan sepak bola, skor langsung, hasil, dan statistik dalam Bahasa Indonesia.">
+  <meta name="theme-color" content="#04132d">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="GarudaScore — Jadwal Bola & Live Score">
-  <meta property="og:description" content="Pantau pertandingan live, jadwal hari ini, hasil, dan klasemen dengan tampilan cepat ala aplikasi.">
+  <meta property="og:title" content="GarudaScore idn: Data Jadwal Sepak Bola">
+  <meta property="og:description" content="Jadwal, skor langsung, hasil, dan statistik sepak bola.">
   <meta property="og:url" content="https://windre1.github.io/garudascore-live/">
   <link rel="canonical" href="https://windre1.github.io/garudascore-live/">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="styles.css">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"GarudaScore","url":"https://windre1.github.io/garudascore-live/","inLanguage":"id-ID","description":"Jadwal pertandingan sepak bola, live score, hasil, dan klasemen."}
-  </script>
 </head>
 <body>
-  <a class="skip" href="#pertandingan">Lewati ke pertandingan</a>
-  <div class="demo-bar"><span class="pulse-dot"></span> Mode demo — data contoh yang selalu segar, siap disambungkan ke API data resmi.</div>
-
-  <header class="topbar">
-    <a class="brand" href="#" aria-label="GarudaScore beranda">
-      <span class="brand-mark" aria-hidden="true">G</span>
-      <span>Garuda<strong>Score</strong><small>JADWAL • LIVE SCORE</small></span>
-    </a>
-    <nav class="main-nav" aria-label="Navigasi utama">
-      <a href="#pertandingan">Jadwal</a>
-      <a href="#klasemen">Klasemen</a>
-      <a href="#sorotan">Sorotan</a>
-      <a href="#berita">Berita</a>
+  <header class="site-header">
+    <a class="logo" href="./" aria-label="GarudaScore beranda"><span>IDN</span> GarudaScore</a>
+    <nav aria-label="Navigasi utama">
+      <a href="#jadwal">Jadwal Live Bola</a>
+      <a href="#jadwal" data-source-link="english">Live Streaming</a>
     </nav>
-    <div class="top-actions">
-      <button class="icon-btn" id="themeBtn" type="button" aria-label="Ganti tema">◐</button>
-      <button class="live-pill" type="button" data-jump-status="live"><span></span><b id="liveCount">0</b> LIVE</button>
-    </div>
+    <div class="header-icons" aria-hidden="true"><span>☰</span><span>⚙</span><span>◉</span></div>
   </header>
 
-  <main>
-    <section class="hero" aria-labelledby="heroTitle">
-      <div class="hero-copy">
-        <p class="eyebrow">SEPAK BOLA TANPA RIBET</p>
-        <h1 id="heroTitle">Semua pertandingan.<br><em>Satu layar.</em></h1>
-        <p>Jadwal, skor langsung, hasil, dan klasemen dalam Bahasa Indonesia — cepat di HP, rapi di desktop, tanpa popup yang menghalangi.</p>
-        <div class="hero-stats" aria-label="Ringkasan hari ini">
-          <div><b id="statMatches">0</b><span>Pertandingan</span></div>
-          <div><b id="statLeagues">0</b><span>Kompetisi</span></div>
-          <div><b id="statGoals">0</b><span>Gol tercatat</span></div>
-        </div>
+  <main class="shell">
+    <section class="video-card" aria-label="Video pilihan">
+      <div class="video-stage">
+        <div class="pitch-lines" aria-hidden="true"></div>
+        <button class="play-button" type="button" id="playDemo" aria-label="Putar pratinjau">▶</button>
+        <div class="video-caption"><b>GarudaScore Live</b><span>Pratinjau pertandingan pilihan</span></div>
+        <span class="duration">LIVE</span>
       </div>
-      <article class="featured" id="featuredCard" aria-live="polite"></article>
+      <div class="channel-bar">
+        <span class="channel-avatar">G</span>
+        <div><b>GarudaScore Official</b><small>120K subscribers</small></div>
+        <button type="button" id="subscribeBtn">Subscribe</button>
+      </div>
     </section>
 
-    <section class="toolbar" aria-label="Filter pertandingan">
-      <label class="search">
-        <span aria-hidden="true">⌕</span>
+    <section class="info-banner">
+      <div><b>LIVESCORE INFORMATION</b><span>INFORMASI</span></div>
+      <p>GarudaScore menyediakan informasi jadwal pertandingan, skor langsung, hasil pertandingan, dan statistik sepak bola. Data pertandingan dapat diperbarui secara berkala dan mengikuti ketersediaan sumber data.</p>
+    </section>
+
+    <div class="source-note" id="sourceNote">PILIH SUMBER DATA <button type="button" id="closeNote" aria-label="Tutup">×</button></div>
+
+    <section id="jadwal" class="content" aria-live="polite">
+      <div class="content-head">
+        <div>
+          <h1 id="sourceTitle">CHINA FOOTBALL STREAMING</h1>
+          <p id="sourceSubtitle">Live Matches &amp; Streaming Channel</p>
+        </div>
+        <span class="count-badge" id="matchCount">0 pertandingan</span>
+      </div>
+      <label class="search-box">
+        <span>⌕</span>
         <input id="searchInput" type="search" placeholder="Cari tim atau liga…" autocomplete="off">
       </label>
-      <div class="segmented" role="tablist" aria-label="Status pertandingan">
-        <button type="button" role="tab" data-status="all" class="active">Semua</button>
-        <button type="button" role="tab" data-status="live">Live</button>
-        <button type="button" role="tab" data-status="upcoming">Jadwal</button>
-        <button type="button" role="tab" data-status="finished">Hasil</button>
-        <button type="button" role="tab" data-status="favorite">★ Favorit</button>
-      </div>
-      <div class="date-row" id="dateRow" aria-label="Pilih tanggal"></div>
-      <div class="league-row" id="leagueRow" aria-label="Pilih liga"></div>
-    </section>
-
-    <section id="pertandingan" class="section" aria-labelledby="matchTitle">
-      <div class="section-head">
-        <div><p class="eyebrow">PAPAN PERTANDINGAN</p><h2 id="matchTitle">Hari ini</h2></div>
-        <p id="resultInfo" class="muted"></p>
-      </div>
-      <div id="matchList" class="match-list"></div>
-      <div id="emptyState" class="empty" hidden>
-        <b>Tidak ada pertandingan yang cocok.</b>
-        <span>Coba longgarkan pencarian atau pilih liga lain.</span>
-        <button type="button" id="resetFilter">Reset filter</button>
-      </div>
-    </section>
-
-    <section id="klasemen" class="section split" aria-labelledby="standingsTitle">
-      <div class="panel">
-        <div class="section-head compact">
-          <div><p class="eyebrow">KLASEMEN</p><h2 id="standingsTitle">Liga 1 Indonesia</h2></div>
-          <select id="standingsLeague" aria-label="Pilih liga klasemen"></select>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>#</th><th>Tim</th><th>M</th><th>M</th><th>S</th><th>K</th><th>SG</th><th>Pts</th><th>Form</th></tr></thead>
-            <tbody id="standingsBody"></tbody>
-          </table>
-        </div>
-      </div>
-      <aside class="panel scorers">
-        <p class="eyebrow">SEPATU EMAS</p>
-        <h2>Top skor</h2>
-        <ol id="scorerList"></ol>
-        <div class="official-note">
-          <b>Nonton lewat jalur resmi</b>
-          <p>GarudaScore hanya menampilkan data pertandingan. Tautan siaran nantinya diarahkan ke pemegang hak siar resmi di Indonesia.</p>
-        </div>
-      </aside>
-    </section>
-
-    <section id="sorotan" class="section" aria-labelledby="highlightTitle">
-      <div class="section-head">
-        <div><p class="eyebrow">SOROTAN</p><h2 id="highlightTitle">Momen pilihan</h2></div>
-        <p class="muted">Ringkasan editorial, bukan video bajakan.</p>
-      </div>
-      <div class="highlight-grid" id="highlightGrid"></div>
-    </section>
-
-    <section id="berita" class="section" aria-labelledby="newsTitle">
-      <div class="section-head">
-        <div><p class="eyebrow">RUANG REDAKSI</p><h2 id="newsTitle">Catatan pertandingan</h2></div>
-      </div>
-      <div class="news-grid" id="newsGrid"></div>
+      <div id="matchContainer"></div>
+      <p class="demo-note">Mode demo: tampilan dan struktur data meniru pola situs contoh, tetapi data yang tampil adalah data contoh. API contoh tidak dipasang karena payload-nya memuat tautan stream bertanda tangan milik jaringan streaming tidak resmi.</p>
     </section>
   </main>
 
-  <footer>
-    <div class="brand footer-brand"><span class="brand-mark">G</span><span>Garuda<strong>Score</strong></span></div>
-    <p>Data demo untuk pembuktian konsep. Nama tim dan kompetisi milik pemiliknya masing-masing.</p>
-    <p>© <span id="year"></span> GarudaScore • Dibuat untuk penggemar bola Indonesia</p>
-  </footer>
+  <a class="wa-float" href="#jadwal" aria-label="Join channel">◉ <span>Join Channel</span></a>
 
-  <nav class="bottom-nav" aria-label="Navigasi bawah">
-    <a href="#pertandingan"><span>▦</span>Jadwal</a>
-    <button type="button" data-jump-status="live"><span class="live-dot-nav"></span>Live</button>
-    <a href="#klasemen"><span>☰</span>Klasemen</a>
-    <a href="#sorotan"><span>▶</span>Sorotan</a>
+  <nav class="bottom-pill" aria-label="Sumber data">
+    <button type="button" data-source="indonesia"><b>ID</b><span>Indonesia</span></button>
+    <button type="button" data-source="china" class="active"><b>CN</b><span>China</span></button>
+    <button type="button" data-source="english"><b>GB</b><span>English</span></button>
+    <button type="button" data-source="highlights"><b>▶</b><span>Highlights</span></button>
   </nav>
 
-  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
-  <aside class="drawer" id="matchDrawer" aria-hidden="true" aria-labelledby="drawerTitle">
-    <button class="drawer-close" id="drawerClose" type="button" aria-label="Tutup detail">×</button>
-    <div id="drawerContent"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden></div>
+  <aside class="detail-sheet" id="detailSheet" aria-hidden="true">
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="Tutup detail">×</button>
+    <div id="detailContent"></div>
   </aside>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 

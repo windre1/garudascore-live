@@ -1,18 +1,20 @@
 const $=(s,el=document)=>el.querySelector(s);
 const $$=(s,el=document)=>[...el.querySelectorAll(s)];
-const state={source:"china",query:""};
+const state={source:"indonesia",query:"",real:false};
+const API_BASE="https://garuda-api.senyumbox.web.id";
 
 const COLORS=["linear-gradient(145deg,#dc2626,#450a0a)","linear-gradient(145deg,#2563eb,#172554)","linear-gradient(145deg,#16a34a,#052e16)","linear-gradient(145deg,#f59e0b,#7c2d12)","linear-gradient(145deg,#7c3aed,#2e1065)","linear-gradient(145deg,#0891b2,#164e63)","linear-gradient(145deg,#db2777,#500724)","linear-gradient(145deg,#475569,#020617)"];
 const initials=n=>n.split(/\s+/).map(w=>w[0]).join("").slice(0,3).toUpperCase();
 const colorFor=n=>COLORS[[...n].reduce((a,c)=>a+c.charCodeAt(0),0)%COLORS.length];
-const crest=n=>`<span class="crest" style="background:${colorFor(n)}" aria-hidden="true">${initials(n)}</span>`;
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const crest=(n,logo)=>logo?`<span class="crest" style="background:#fff"><img src="${esc(logo)}" alt="" loading="lazy" style="width:78%;height:78%;object-fit:contain"></span>`:`<span class="crest" style="background:${colorFor(n)}" aria-hidden="true">${initials(n)}</span>`;
 const fmtTime=d=>new Intl.DateTimeFormat("id-ID",{hour:"2-digit",minute:"2-digit",hour12:false}).format(d).replace(":",".");
 const fmtDate=d=>new Intl.DateTimeFormat("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(d);
 const minsAgo=m=>new Date(Date.now()-m*60000);
 const minsLater=m=>new Date(Date.now()+m*60000);
 const daysLater=(d,h,mi=0)=>{const x=new Date();x.setDate(x.getDate()+d);x.setHours(h,mi,0,0);return x};
 
-function statusOf(m){return m.minute?"live":(m.kickoff>new Date()?"upcoming":"finished")}
+function statusOf(m){return m.status||(m.minute?"live":(m.kickoff>new Date()?"upcoming":"finished"))}
 function badge(m){
   const s=statusOf(m);
   if(s==="live")return `<span class="status live">LIVE ${m.minute}'</span>`;
@@ -98,7 +100,7 @@ const HIGHLIGHTS=[
   ["PSG 1-1 Marseille","Derby Prancis berakhir imbang","linear-gradient(145deg,#1e3a8a,#0c4a6e)"]
 ];
 
-const META={
+let META={
   china:{title:"CHINA FOOTBALL STREAMING",subtitle:"Live Matches & Streaming Channel",data:CHINA},
   indonesia:{title:"INDONESIA FOOTBALL STREAMING",subtitle:"Jadwal & Live Matches Indonesia",data:INDONESIA},
   english:{title:"ENGLISH FOOTBALL STREAMING",subtitle:"Live Matches & Streaming Channel",data:ENGLISH},
@@ -114,9 +116,9 @@ function chinaCard(m){
   return `<button type="button" class="china-card" data-open="${m.id}">
     <div class="card-top"><span>${m.league}</span>${badge(m)}</div>
     <div class="teams-line">
-      <div class="team">${crest(m.home)}<span>${m.home}</span></div>
+      <div class="team">${crest(m.home,m.homeLogo)}<span>${m.home}</span></div>
       <div class="score">${score(m)}${statusOf(m)==="live"?`<small>LIVE ${m.minute}'</small>`:""}</div>
-      <div class="team away">${crest(m.away)}<span>${m.away}</span></div>
+      <div class="team away">${crest(m.away,m.awayLogo)}<span>${m.away}</span></div>
     </div>
     <div class="kickoff">${fmtTime(m.kickoff)} - ${fmtDate(m.kickoff)}</div>
   </button>`;
@@ -125,9 +127,9 @@ function indonesiaCard(m){
   return `<article class="livecard-match" data-open="${m.id}" tabindex="0" role="button">
     <div class="livecard-header"><span>${m.league}</span>${badge(m)}</div>
     <div class="livecard-teams">
-      <div class="team">${crest(m.home)}<span>${m.home}</span></div>
+      <div class="team">${crest(m.home,m.homeLogo)}<span>${m.home}</span></div>
       <div class="score" style="color:#111827">${score(m)}</div>
-      <div class="team away">${crest(m.away)}<span>${m.away}</span></div>
+      <div class="team away">${crest(m.away,m.awayLogo)}<span>${m.away}</span></div>
     </div>
     <div class="livecard-time">${fmtTime(m.kickoff)} • ${fmtDate(m.kickoff)}</div>
     <div class="commentator">● ${m.commentator}</div>
@@ -176,7 +178,7 @@ function render(){
   $("#matchCount").textContent=`${count} pertandingan`;
   $("#matchContainer").innerHTML=html;
 }
-function findMatch(id){return [...CHINA,...INDONESIA,...ENGLISH].find(m=>m.id===id)}
+function findMatch(id){return [...META.china.data,...META.indonesia.data,...META.english.data].find(m=>m.id===id)}
 function toast(msg){
   const el=$("#toast");el.textContent=msg;el.classList.add("show");
   clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2300);
@@ -188,13 +190,13 @@ function openDetail(id){
     <h2>${m.home} vs ${m.away}</h2>
     ${badge(m)}
     <div class="detail-score">
-      <div>${crest(m.home)}<b>${m.home}</b></div>
+      <div>${crest(m.home,m.homeLogo)}<b>${m.home}</b></div>
       <strong>${score(m)}</strong>
-      <div>${crest(m.away)}<b>${m.away}</b></div>
+      <div>${crest(m.away,m.awayLogo)}<b>${m.away}</b></div>
     </div>
     <p style="color:#9db4cc">${fmtTime(m.kickoff)} WIB • ${fmtDate(m.kickoff)} • ${m.venue}</p>
     <ul class="timeline">
-      <li><b>${statusOf(m)==="live"?`${m.minute}'`:fmtTime(m.kickoff)}</b><span>${statusOf(m)==="live"?"Pertandingan sedang berjalan (data demo).":"Kick-off sesuai jadwal demo."}</span></li>
+      <li><b>${statusOf(m)==="live"?`${m.minute}'`:fmtTime(m.kickoff)}</b><span>${statusOf(m)==="live"?state.real?"Pertandingan sedang berjalan.":"Pertandingan sedang berjalan (data demo).":state.real?"Kick-off sesuai jadwal.":"Kick-off sesuai jadwal demo."}</span></li>
       <li><b>Info</b><span>Komentator: ${m.commentator||"Belum diumumkan"}</span></li>
       <li><b>Siaran</b><span>Versi produksi diarahkan ke pemegang hak siar resmi.</span></li>
     </ul>
@@ -247,8 +249,57 @@ $("#closeNote").addEventListener("click",()=>$("#sourceNote").remove());
 $("#playDemo").addEventListener("click",()=>toast("Ini pratinjau demo, bukan siaran pertandingan."));
 $("#subscribeBtn").addEventListener("click",e=>{e.currentTarget.textContent="Subscribed";toast("Terima kasih sudah subscribe demo")});
 
+
+// --- Data asli dari GarudaScore API (API-Football via Worker cache) ---
+const LIVE_CODES=new Set(["1H","HT","2H","ET","BT","P","LIVE","INT"]);
+const DONE_CODES=new Set(["FT","AET","PEN","AWD","WO"]);
+const ASIA=new Set(["Indonesia","Vietnam","China","South Korea","Japan","Thailand","Malaysia","Australia","Saudi Arabia","Qatar","India","Uzbekistan","Iran","Iraq","United Arab Emirates","Philippines","Singapore","Myanmar","Cambodia","Hong Kong"]);
+function mapMatch(m){
+  const code=m.status?.short||"NS";
+  return {
+    id:`api-${m.id}`,league:m.league?.name||"-",country:m.league?.country||"",
+    home:m.home?.name||"-",away:m.away?.name||"-",
+    homeLogo:m.home?.logo,awayLogo:m.away?.logo,
+    kickoff:new Date(m.kickoff),
+    status:LIVE_CODES.has(code)?"live":(DONE_CODES.has(code)?"finished":"upcoming"),
+    minute:m.status?.elapsed||undefined,
+    homeScore:m.score?.home??undefined,awayScore:m.score?.away??undefined,
+    commentator:m.league?.country||"",venue:m.venue||"Stadion tuan rumah"
+  };
+}
+async function loadRealData(){
+  try{
+    const jakartaDate=offset=>{const d=new Date(Date.now()+offset*86400000);return new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Jakarta"}).format(d)};
+    const [today,tomorrow]=await Promise.all([0,1].map(async offset=>{
+      const r=await fetch(`${API_BASE}/api/fixtures?date=${jakartaDate(offset)}`);
+      if(!r.ok)throw new Error(String(r.status));
+      return r.json();
+    }));
+    const all=[...(today.matches||[]),...(tomorrow.matches||[])].map(mapMatch)
+      .sort((a,b)=>a.kickoff-b.kickoff);
+    if(!all.length)return;
+    const indonesia=all.filter(m=>m.country==="Indonesia");
+    const asia=all.filter(m=>ASIA.has(m.country));
+    const europe=all.filter(m=>!ASIA.has(m.country));
+    META={
+      china:{title:"ASIA FOOTBALL STREAMING",subtitle:"Live Matches & Streaming Channel",data:asia.length?asia:all.slice(0,100)},
+      indonesia:{title:"INDONESIA FOOTBALL STREAMING",subtitle:"Jadwal & Live Matches Indonesia",data:indonesia.length?indonesia:all.slice(0,21)},
+      english:{title:"ENGLISH FOOTBALL STREAMING",subtitle:"Live Matches & Streaming Channel",data:europe.length?europe:all.slice(0,40)},
+      highlights:META.highlights
+    };
+    state.real=true;
+    const note=document.querySelector(".demo-note");
+    if(note)note.textContent="Data asli dari API-Football lewat GarudaScore API (cache 15 menit). Tautan nonton diarahkan ke pemegang hak siar resmi.";
+    const badgeEl=document.querySelector(".source-note");
+    if(badgeEl&&badgeEl.firstChild)badgeEl.firstChild.textContent="DATA ASLI — API-FOOTBALL ";
+    render();
+  }catch(e){/* API belum diinput / offline: tetap mode demo */}
+}
+
 render();
+loadRealData();
 setInterval(()=>{
+  if(state.real){loadRealData();return}
   [...CHINA,...INDONESIA,...ENGLISH].forEach(m=>{if(m.minute&&m.minute<90)m.minute++});
   render();
-},60000);
+},300000);

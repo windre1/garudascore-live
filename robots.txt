@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://windre1.github.io/garudascore-live/sitemap.xml
